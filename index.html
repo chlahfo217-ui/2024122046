@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 노래 추천 | 캠퍼스 바이브 음악 성향 테스트</title>
+  <style>
+    :root {
+      --bg-gradient-1: #f4f1ff;
+      --bg-gradient-2: #fff1f6;
+      --bg-gradient-3: #eef8ff;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(255, 255, 255, 0.95);
+      --text-main: #1b182b;
+      --text-sub: #57526d;
+      --text-muted: #7c7794;
+      --accent-primary: #6c47ff;
+      --accent-secondary: #ff4b8b;
+      --accent-soft: rgba(108, 71, 255, 0.1);
+      --shadow-lg: 0 24px 60px rgba(48, 32, 108, 0.12);
+      --shadow-md: 0 10px 28px rgba(48, 32, 108, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 14%, var(--bg-gradient-1) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, var(--bg-gradient-2) 0%, transparent 48%),
+        radial-gradient(circle at 50% 92%, var(--bg-gradient-3) 0%, transparent 52%),
+        #f8f7fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px 40px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+    }
+
+    .top-badge-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(108, 71, 255, 0.16);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 4px 14px rgba(108, 71, 255, 0.06);
+    }
+
+    .meta-tag {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(27, 24, 43, 0.08);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 32px 28px;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Start Screen */
+    .hero-icon-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .genre-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 4.5vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #1b182b 15%, #6c47ff 65%, #ff4b8b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--text-sub);
+      margin-bottom: 24px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .feature-item {
+      background: #faf9ff;
+      border: 1px solid rgba(108, 71, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+    }
+
+    .feature-item strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .feature-item span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: var(--radius-pill);
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 1.05rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, #8942e5 55%, var(--accent-secondary) 100%);
+      box-shadow: 0 12px 26px rgba(108, 71, 255, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(108, 71, 255, 0.34);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: #f2f0fa;
+      border: 1px solid rgba(27, 24, 43, 0.08);
+    }
+
+    .btn-secondary:hover {
+      background: #e7e3f7;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      background: transparent;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-main);
+      background: rgba(27, 24, 43, 0.04);
+    }
+
+    /* Quiz Screen */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .step-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #ece8f8;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: var(--radius-pill);
+      transition: width 0.35s ease;
+    }
+
+    .question-situation {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-secondary);
+      background: rgba(255, 75, 139, 0.1);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+    }
+
+    .question-title {
+      font-size: clamp(1.22rem, 3.4vw, 1.52rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      margin-bottom: 20px;
+      color: var(--text-main);
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid rgba(27, 24, 43, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(27, 24, 43, 0.03);
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent-primary);
+      background: #faf8ff;
+      transform: translateX(3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .choice-index {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f1eefc;
+      color: var(--accent-primary);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-text {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.42;
+    }
+
+    /* Result Screen */
+    .result-banner {
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-banner.theme-kpop {
+      background: linear-gradient(135deg, #6c47ff 0%, #ff4b8b 100%);
+    }
+
+    .result-banner.theme-jpop {
+      background: linear-gradient(135deg, #0088ff 0%, #00c4a7 100%);
+    }
+
+    .result-banner.theme-ballad {
+      background: linear-gradient(135deg, #3a4f9f 0%, #7d67b8 100%);
+    }
+
+    .result-banner.theme-pop {
+      background: linear-gradient(135deg, #ff7a18 0%, #af002d 100%);
+    }
+
+    .result-kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      opacity: 0.92;
+      margin-bottom: 6px;
+    }
+
+    .result-genre-name {
+      font-size: clamp(1.6rem, 4.5vw, 2.1rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .result-subtitle {
+      font-size: 0.95rem;
+      opacity: 0.95;
+      font-weight: 500;
+    }
+
+    .tie-notice {
+      display: none;
+      background: #fff8e7;
+      border: 1px solid #f4cf7a;
+      color: #6f4e00;
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+      line-height: 1.48;
+    }
+
+    .tie-notice.visible {
+      display: block;
+    }
+
+    .result-desc-box {
+      background: #faf9ff;
+      border: 1px solid rgba(108, 71, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .result-desc-box h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .result-desc-box p {
+      font-size: 0.93rem;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    .score-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .score-chip {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      border: 1px solid rgba(27, 24, 43, 0.09);
+      color: var(--text-main);
+    }
+
+    .playlist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .playlist-header h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .song-item {
+      background: #ffffff;
+      border: 1px solid rgba(27, 24, 43, 0.08);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    .song-item:hover {
+      border-color: rgba(108, 71, 255, 0.35);
+      box-shadow: 0 6px 18px rgba(48, 32, 108, 0.06);
+    }
+
+    .song-main {
+      min-width: 0;
+    }
+
+    .song-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .song-artist {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    .melon-link {
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #00a844;
+      background: rgba(0, 168, 68, 0.1);
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .melon-link:hover {
+      background: #00a844;
+      color: #ffffff;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 540px) {
+      .card {
+        padding: 24px 18px;
+        border-radius: 22px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .song-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .melon-link {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <div class="top-badge-bar">
+      <span class="brand-tag">🎧 오늘의 노래 추천</span>
+      <span class="meta-tag">캠퍼스 바이브 · 매번 새 질문 5문항</span>
+    </div>
+
+    <!-- 1. Start Screen -->
+    <section id="start-screen" class="card screen active" aria-labelledby="hero-heading">
+      <div class="hero-icon-row">
+        <span class="genre-pill">K-POP</span>
+        <span class="genre-pill">J-POP</span>
+        <span class="genre-pill">발라드</span>
+        <span class="genre-pill">POP</span>
+      </div>
+      <h1 id="hero-heading" class="hero-title">오늘 내 캠퍼스 무드에 딱 맞는 노래 장르는?</h1>
+      <p class="hero-desc">
+        등하교길, 도서관, 축제와 밤샘 과제까지! 14개의 대학생 상황 질문 중 매번 <strong>5개</strong>가 랜덤으로 출제돼요.
+        당신의 선택으로 오늘 어울리는 장르와 멜론 추천곡을 찾아보세요.
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-item">
+          <strong>🎲 매번 다른 5문항</strong>
+          <span>14개 질문 풀에서 무작위 출제</span>
+        </div>
+        <div class="feature-item">
+          <strong>⚖️ 깔끔한 동점 처리</strong>
+          <span>동점이어도 최근 선택 반영해 확정</span>
+        </div>
+        <div class="feature-item">
+          <strong>🎵 장르별 22곡 구성</strong>
+          <span>회차마다 새로운 추천곡 로테이션</span>
+        </div>
+        <div class="feature-item">
+          <strong>🍈 멜론 바로 검색</strong>
+          <span>추천곡 클릭 시 멜론 검색 연결</span>
+        </div>
+      </div>
+
+      <button id="start-btn" type="button" class="btn btn-primary">
+        테스트 시작하기
+      </button>
+    </section>
+
+    <!-- 2. Quiz Screen -->
+    <section id="quiz-screen" class="card screen" aria-live="polite">
+      <div class="progress-header">
+        <span id="step-label" class="step-label">질문 1 / 5</span>
+        <button id="quit-btn" type="button" class="btn btn-ghost">처음으로</button>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <span id="question-situation" class="question-situation">캠퍼스 모먼트</span>
+      <h2 id="question-title" class="question-title">질문이 여기에 표시됩니다.</h2>
+
+      <div id="choices-list" class="choices-list"></div>
+    </section>
+
+    <!-- 3. Result Screen -->
+    <section id="result-screen" class="card screen" aria-live="polite">
+      <div id="result-banner" class="result-banner theme-kpop">
+        <div class="result-kicker">오늘의 추천 장르 결과</div>
+        <h2 id="result-genre-name" class="result-genre-name">K-POP</h2>
+        <p id="result-subtitle" class="result-subtitle">심장을 뛰게 만드는 캠퍼스 메인 스테이지 무드</p>
+      </div>
+
+      <div id="tie-notice" class="tie-notice" role="status"></div>
+
+      <div class="result-desc-box">
+        <h3>장르 성향 분석</h3>
+        <p id="result-description"></p>
+        <div id="score-summary" class="score-summary"></div>
+      </div>
+
+      <div class="playlist-header">
+        <h3 id="playlist-heading">오늘의 멜론 추천 리스트</h3>
+        <button id="reroll-songs-btn" type="button" class="btn btn-secondary">
+          🔄 다른 노래 뽑기
+        </button>
+      </div>
+      <div id="song-list" class="song-list"></div>
+
+      <div class="result-actions">
+        <button id="restart-btn" type="button" class="btn btn-primary">
+          다시 시작하기
+        </button>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      모든 테스트와 추천 로직은 브라우저 내에서만 동작하며 개인정보나 외부 API 키를 사용하지 않습니다.
+    </p>
+  </main>
+
+  <script>
+    const GENRES = {
+      KPOP: {
+        key: "KPOP",
+        label: "K-POP",
+        bannerClass: "theme-kpop",
+        subtitle: "강렬한 비트와 세련된 퍼포먼스 에너지가 가득한 사운드",
+        description:
+          "기분 전환이 필요하거나 에너지가 올라가는 순간에 찰떡인 장르예요. 트렌디한 신스 사운드, 중독성 있는 훅, 그리고 이어폰을 꽂는 순간 눈빛이 달라지는 몰입감이 특징입니다."
+      },
+      JPOP: {
+        key: "JPOP",
+        label: "J-POP",
+        bannerClass: "theme-jpop",
+        subtitle: "청춘 애니메이션 한 장면처럼 반짝이고 역동적인 멜로디",
+        description:
+          "빠른 템포의 밴드 사운드와 감각적인 코드 진행이 돋보이는 장르예요. 청춘의 설렘, 달리기 시작할 것 같은 속도감, 그리고 독특한 스토리텔링이 매력적입니다."
+      },
+      BALLAD: {
+        key: "BALLAD",
+        label: "발라드",
+        bannerClass: "theme-ballad",
+        subtitle: "밤공기와 감성을 조용히 감싸 안는 깊은 보컬 무드",
+        description:
+          "하루를 정리하거나 생각에 잠길 때 가장 먼저 떠오르는 장르예요. 담백한 피아노와 스트링, 진심이 담긴 목소리가 복잡한 마음을 차분하게 다독여 줍니다."
+      },
+      POP: {
+        key: "POP",
+        label: "POP",
+        bannerClass: "theme-pop",
+        subtitle: "자유로운 그루브와 세련된 리듬으로 분위기를 띄우는 사운드",
+        description:
+          "어디서든 자연스럽게 몸을 들썩이게 만드는 세련된 팝 감성이에요. 감각적인 비트와 여유로운 스웨그 덕분에 산책, 과제, 드라이브까지 두루 잘 어울립니다."
+      }
+    };
+
+    const QUESTION_POOL = [
+      {
+        id: "q1",
+        situation: "월요일 아침 등굣길",
+        question: "알람을 세 번 미루고 겨우 집을 나선 아침, 지하철·버스에서 듣고 싶은 노래는?",
+        choices: [
+          { text: "첫 소절부터 텐션을 끌어올리는 신나는 댄스 비트", genre: "KPOP" },
+          { text: "상쾌한 기타 리프와 청량한 보컬이 달리는 느낌의 곡", genre: "JPOP" },
+          { text: "아직 덜 깬 마음을 조용히 깨워주는 잔잔한 보컬 곡", genre: "BALLAD" },
+          { text: "걸음걸이에 맞춰 자연스럽게 리듬 타게 되는 그루브 팝", genre: "POP" }
+        ]
+      },
+      {
+        id: "q2",
+        situation: "중간·기말고사 기간",
+        question: "벼락치기 공부가 잘 안 풀릴 때, 집중력을 되살리기 위한 나만의 방법은?",
+        choices: [
+          { text: "강렬한 드롭과 에너지로 졸음을 단번에 날려버리기", genre: "KPOP" },
+          { text: "빠르고 치밀한 밴드 전개로 몰입 스위치 켜기", genre: "JPOP" },
+          { text: "잡념을 줄여주는 차분하고 서정적인 멜로디 틀기", genre: "BALLAD" },
+          { text: "거슬리지 않으면서 세련된 비트로 리듬감 유지하기", genre: "POP" }
+        ]
+      },
+      {
+        id: "q3",
+        situation: "캠퍼스 축제 & 동아리 뒤풀이",
+        question: "친구들과 잔디밭이나 주점에서 분위기를 한껏 끌어올리고 싶다면?",
+        choices: [
+          { text: "떼창과 포인트 안무가 절로 나오는 메가 히트곡", genre: "KPOP" },
+          { text: "다 같이 박수치며 뛰놀기 좋은 페스티벌 록·팝", genre: "JPOP" },
+          { text: "밤이 깊어지며 감성이 촉촉해질 때 꺼내는 명곡", genre: "BALLAD" },
+          { text: "분위기 있는 조명 아래 감각적으로 어울리는 팝 트랙", genre: "POP" }
+        ]
+      },
+      {
+        id: "q4",
+        situation: "비 오는 날 오후",
+        question: "창밖으로 빗방울이 떨어지는 오후, 가장 끌리는 풍경은?",
+        choices: [
+          { text: "빗소리마저 비트처럼 느껴지는 세련된 퍼포먼스 사운드", genre: "KPOP" },
+          { text: "우산을 쓰고 역으로 향하는 청춘 영화 속 한 씬", genre: "JPOP" },
+          { text: "카페 창가에 앉아 아련한 감정에 젖어드는 시간", genre: "BALLAD" },
+          { text: "촉촉한 공기 속에서 여유롭게 흐르는 R&B·팝 무드", genre: "POP" }
+        ]
+      },
+      {
+        id: "q5",
+        situation: "공강 시간 카페·학생회관",
+        question: "두 시간짜리 공강이 생겼을 때, 내가 주로 보내는 방식은?",
+        choices: [
+          { text: "최신 컴백 무대나 트렌디한 신곡 차트 체크하기", genre: "KPOP" },
+          { text: "개성 있는 보컬과 독특한 편곡의 숨은 명곡 찾기", genre: "JPOP" },
+          { text: "따뜻한 음료 마시며 멍하니 생각 정리하기", genre: "BALLAD" },
+          { text: "노트북을 켜고 감각적인 플레이리스트 틀어두기", genre: "POP" }
+        ]
+      },
+      {
+        id: "q6",
+        situation: "새벽 2시 감성 타임",
+        question: "과제나 개인 작업을 마치고 잠들기 전, 머릿속을 채우는 감정은?",
+        choices: [
+          { text: "내일도 멋지게 해낼 수 있을 것 같은 당찬 자신감", genre: "KPOP" },
+          { text: "끝나지 않은 이야기처럼 두근거리는 설렘과 여운", genre: "JPOP" },
+          { text: "솔직한 마음을 털어놓고 싶은 깊은 위로와 그리움", genre: "BALLAD" },
+          { text: "밤공기처럼 부드럽고 감각적인 나만의 여유", genre: "POP" }
+        ]
+      },
+      {
+        id: "q7",
+        situation: "팀플 발표 직전 대기실",
+        question: "발표 순서를 기다리며 긴장될 때, 나에게 필요한 바이브는?",
+        choices: [
+          { text: "무대 위 주인공이 된 듯 당당함을 주는 에너제틱 트랙", genre: "KPOP" },
+          { text: "한계를 넘어서는 듯한 힘찬 질주감의 사운드", genre: "JPOP" },
+          { text: "심호흡을 가다듬게 만드는 따뜻하고 안정적인 선율", genre: "BALLAD" },
+          { text: "긴장을 풀어주는 세련되고 여유로운 미드템포 팝", genre: "POP" }
+        ]
+      },
+      {
+        id: "q8",
+        situation: "개강 & 새 학기 시작",
+        question: "새로운 강의실과 새로운 사람들을 만나는 개강 첫날, 기대되는 점은?",
+        choices: [
+          { text: "화려하고 활기찬 캠퍼스 라이프의 시작", genre: "KPOP" },
+          { text: "설레는 첫 만남과 반짝이는 청춘의 성장 서사", genre: "JPOP" },
+          { text: "천천히 마음을 열고 가까워지는 진솔한 대화", genre: "BALLAD" },
+          { text: "자유롭고 쿨하게 어우러지는 트렌디한 분위기", genre: "POP" }
+        ]
+      },
+      {
+        id: "q9",
+        situation: "혼밥 & 혼자 산책",
+        question: "혼자만의 시간을 보낼 때 가장 중요하게 생각하는 요소는?",
+        choices: [
+          { text: "지루할 틈 없이 귀를 사로잡는 확실한 매력", genre: "KPOP" },
+          { text: "일상을 특별하게 바꿔주는 생생한 스토리 감각", genre: "JPOP" },
+          { text: "내 마음을 온전히 이해해 주는 듯한 진한 감정선", genre: "BALLAD" },
+          { text: "기분 좋게 발걸음을 이끌어 주는 세련된 리듬", genre: "POP" }
+        ]
+      },
+      {
+        id: "q10",
+        situation: "MT & 기차·버스 이동 중",
+        question: "여행지로 향하는 창밖 풍경을 바라보며 가장 먼저 떠오르는 상상은?",
+        choices: [
+          { text: "도착하자마자 신나게 놀 생각에 들뜨는 하이텐션", genre: "KPOP" },
+          { text: "여름빛 햇살과 바람이 스치는 청량한 로드무비", genre: "JPOP" },
+          { text: "노을 지는 하늘을 보며 나누는 깊은 속마음", genre: "BALLAD" },
+          { text: "창문을 살짝 내리고 즐기는 감각적인 드라이브", genre: "POP" }
+        ]
+      },
+      {
+        id: "q11",
+        situation: "기분 좋은 성적·합격 소식",
+        question: "원하던 결과를 얻었을 때, 가장 하고 싶은 세리머니는?",
+        choices: [
+          { text: "신나는 음악과 함께 환호성을 지르며 자축하기", genre: "KPOP" },
+          { text: "노력한 시간이 보상받는 듯한 벅찬 감격 만끽하기", genre: "JPOP" },
+          { text: "함께 응원해 준 사람들을 떠올리며 조용히 미소 짓기", genre: "BALLAD" },
+          { text: "멋지게 플레이리스트를 틀고 기분 좋게 하루 마무리하기", genre: "POP" }
+        ]
+      },
+      {
+        id: "q12",
+        situation: "계절이 바뀌는 환절기",
+        question: "갑자기 차가워지거나 따뜻해지는 날씨 변화에 반응하는 나의 스타일은?",
+        choices: [
+          { text: "계절에 구애받지 않는 강렬한 스타일과 사운드", genre: "KPOP" },
+          { text: "계절의 색채가 고스란히 담긴 감성 밴드·팝", genre: "JPOP" },
+          { text: "계절감 가득한 가사와 멜로디에 깊이 빠져들기", genre: "BALLAD" },
+          { text: "사계절 언제 들어도 세련된 무드 유지하기", genre: "POP" }
+        ]
+      },
+      {
+        id: "q13",
+        situation: "도서관 열람실 탈출 후",
+        question: "오랜 시간 앉아 있다가 밖으로 나왔을 때 가장 먼저 느끼고 싶은 것은?",
+        choices: [
+          { text: "답답함을 뚫어주는 시원하고 다이내믹한 비트", genre: "KPOP" },
+          { text: "시야가 확 트이는 상쾌하고 경쾌한 멜로디", genre: "JPOP" },
+          { text: "지친 어깨를 내려놓게 만드는 편안한 휴식", genre: "BALLAD" },
+          { text: "밤바람과 잘 어울리는 감각적이고 세련된 그루브", genre: "POP" }
+        ]
+      },
+      {
+        id: "q14",
+        situation: "나만의 플레이리스트 취향",
+        question: "친구가 내 이어폰을 한쪽 꽂았을 때 가장 듣기 좋은 반응은?",
+        choices: [
+          { text: ""이 노래 비트 진짜 좋다, 제목 뭐야?"", genre: "KPOP" },
+          { text: ""와 이거 완전 애니 오프닝처럼 설레는데?"", genre: "JPOP" },
+          { text: ""목소리랑 가사가 너무 좋아서 계속 듣게 된다."", genre: "BALLAD" },
+          { text: ""분위기 미쳤다, 카페나 드라이브할 때 딱이네."", genre: "POP" }
+        ]
+      }
+    ];
+
+    // Melon 차트·큐레이션 기반 장르별 22곡씩 (총 88곡)
+    const MELON_SONGS = {
+      KPOP: [
+        { title: "Supernova", artist: "aespa" },
+        { title: "Magnetic", artist: "아일릿(ILLIT)" },
+        { title: "나는 아픈 건 딱 질색이니까", artist: "(여자)아이들" },
+        { title: "Love wins all", artist: "아이유" },
+        { title: "Hype Boy", artist: "NewJeans" },
+        { title: "How Sweet", artist: "NewJeans" },
+        { title: "Plot twist", artist: "TWS (투어스)" },
+        { title: "Armageddon", artist: "aespa" },
+        { title: "Drama", artist: "aespa" },
+        { title: "I AM", artist: "IVE (아이브)" },
+        { title: "HEYA (해야)", artist: "IVE (아이브)" },
+        { title: "Smart", artist: "LE SSERAFIM (르세라핌)" },
+        { title: "EASY", artist: "LE SSERAFIM (르세라핌)" },
+        { title: "Ditto", artist: "NewJeans" },
+        { title: "Welcome to the Show", artist: "DAY6 (데이식스)" },
+        { title: "한 페이지가 될 수 있게", artist: "DAY6 (데이식스)" },
+        { title: "삐삐", artist: "아이유" },
+        { title: "Poppy (Korean Ver.)", artist: "STAYC(스테이씨)" },
+        { title: "Chk Chk Boom", artist: "Stray Kids (스트레이 키즈)" },
+        { title: "Super Shy", artist: "NewJeans" },
+        { title: "Baddie", artist: "IVE (아이브)" },
+        { title: "사랑은 늘 도망가", artist: "임영웅" }
+      ],
+      JPOP: [
+        { title: "アイドル (아이돌)", artist: "YOASOBI" },
+        { title: "夜に駆ける (밤을 달리다)", artist: "YOASOBI" },
+        { title: "怪獣の花唄 (괴수의 꽃노래)", artist: "Vaundy" },
+        { title: "Lemon", artist: "米津玄師 (요네즈 켄시)" },
+        { title: "KICK BACK", artist: "米津玄師 (요네즈 켄시)" },
+        { title: "青のすみか (푸름의 거처)", artist: "キタニタツヤ (키타니 타츠야)" },
+        { title: "ベテルギウス (베텔게우스)", artist: "優里 (유우리)" },
+        { title: "ドライフラワー (드라이플라워)", artist: "優里 (유우리)" },
+        { title: "Subtitle", artist: "Official髭男dism" },
+        { title: "Pretender", artist: "Official髭男dism" },
+        { title: "群青 (군청)", artist: "YOASOBI" },
+        { title: "打上花火 (불꽃놀이)", artist: "DAOKO × 米津玄師" },
+        { title: "ピースサイン (피스 사인)", artist: "米津玄師 (요네즈 켄시)" },
+        { title: "紅蓮華 (홍련화)", artist: "LiSA" },
+        { title: "残響散歌 (잔향산가)", artist: "Aimer" },
+        { title: "なんでもないや (아무것도 아니야)", artist: "RADWIMPS" },
+        { title: "スパークル (스파클)", artist: "RADWIMPS" },
+        { title: "踊り子 (무희)", artist: "Vaundy" },
+        { title: "祝福 (축복)", artist: "YOASOBI" },
+        { title: "マリーゴールド (마리골드)", artist: "あいみょん (아이묭)" },
+        { title: "優しさ (상냥함)", artist: "藤井 風 (후지이 카제)" },
+        { title: "きらり (키라리)", artist: "藤井 風 (후지이 카제)" }
+      ],
+      BALLAD: [
+        { title: "밤편지", artist: "아이유" },
+        { title: "모든 날, 모든 순간 (Every day, Every Moment)", artist: "폴킴" },
+        { title: "너의 모든 순간", artist: "성시경" },
+        { title: "주저하는 연인들을 위해", artist: "잔나비" },
+        { title: "어떻게 이별까지 사랑하겠어, 널 사랑하는 거지", artist: "AKMU (악뮤)" },
+        { title: "취중고백", artist: "김민석 (멜로망스)" },
+        { title: "사랑하긴 했었나요 (스쳐가는 인연, 스쳐가는 그날처럼)", artist: "잔나비" },
+        { title: "그대라는 사치", artist: "한동근" },
+        { title: "너를 만나", artist: "폴킴" },
+        { title: "고백", artist: "10CM" },
+        { title: "눈이 오잖아 (Feat. 헤이즈)", artist: "이무진" },
+        { title: "신호등", artist: "이무진" },
+        { title: "사건의 지평선", artist: "윤하 (YOUNHA)" },
+        { title: "오르트구름", artist: "윤하 (YOUNHA)" },
+        { title: "가을 아침", artist: "아이유" },
+        { title: "사랑, 그게 뭔데", artist: "양다일" },
+        { title: "인사", artist: "범진" },
+        { title: "헤어지자 말해요", artist: "박재정" },
+        { title: "우린 어쩌다 헤어진 걸까", artist: "케이시 (Kassy)" },
+        { title: "좋니", artist: "윤종신" },
+        { title: "기억을 걷는 시간", artist: "넬 (NELL)" },
+        { title: "비도 오고 그래서 (Feat. 신용재)", artist: "헤이즈 (Heize)" }
+      ],
+      POP: [
+        { title: "Die With A Smile", artist: "Lady Gaga, Bruno Mars" },
+        { title: "APT.", artist: "로제 (ROSÉ), Bruno Mars" },
+        { title: "Espresso", artist: "Sabrina Carpenter" },
+        { title: "Please Please Please", artist: "Sabrina Carpenter" },
+        { title: "Birds of a Feather", artist: "Billie Eilish" },
+        { title: "Good Luck, Babe!", artist: "Chappell Roan" },
+        { title: "Blinding Lights", artist: "The Weeknd" },
+        { title: "Save Your Tears", artist: "The Weeknd" },
+        { title: "As It Was", artist: "Harry Styles" },
+        { title: "Levitating", artist: "Dua Lipa" },
+        { title: "Stay With Me", artist: "Sam Smith" },
+        { title: "Peaches (Feat. Daniel Caesar, Giveon)", artist: "Justin Bieber" },
+        { title: "golden hour", artist: "JVKE" },
+        { title: "abcdefu", artist: "GAYLE" },
+        { title: "bad guy", artist: "Billie Eilish" },
+        { title: "Shape of You", artist: "Ed Sheeran" },
+        { title: "Counting Stars", artist: "OneRepublic" },
+        { title: "24K Magic", artist: "Bruno Mars" },
+        { title: "Cruel Summer", artist: "Taylor Swift" },
+        { title: "finesse", artist: "Bruno Mars" },
+        { title: "Off My Face", artist: "Justin Bieber" },
+        { title: "Snooze", artist: "SZA" }
+      ]
+    };
+
+    const TOTAL_QUESTIONS = 5;
+    const SONGS_PER_RESULT = 5;
+
+    const state = {
+      selectedQuestions: [],
+      currentIndex: 0,
+      scores: { KPOP: 0, JPOP: 0, BALLAD: 0, POP: 0 },
+      selectionHistory: [],
+      currentGenreKey: null,
+      recentSongsByGenre: { KPOP: [], JPOP: [], BALLAD: [], POP: [] },
+      shownQuestionIds: []
+    };
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const quitBtn = document.getElementById("quit-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const rerollSongsBtn = document.getElementById("reroll-songs-btn");
+
+    const stepLabel = document.getElementById("step-label");
+    const progressFill = document.getElementById("progress-fill");
+    const questionSituation = document.getElementById("question-situation");
+    const questionTitle = document.getElementById("question-title");
+    const choicesList = document.getElementById("choices-list");
+
+    const resultBanner = document.getElementById("result-banner");
+    const resultGenreName = document.getElementById("result-genre-name");
+    const resultSubtitle = document.getElementById("result-subtitle");
+    const tieNotice = document.getElementById("tie-notice");
+    const resultDescription = document.getElementById("result-description");
+    const scoreSummary = document.getElementById("score-summary");
+    const songList = document.getElementById("song-list");
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(targetScreen) {
+      [startScreen, quizScreen, resultScreen].forEach((screen) => {
+        screen.classList.toggle("active", screen === targetScreen);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function pickFiveQuestions() {
+      const unseen = QUESTION_POOL.filter((q) => !state.shownQuestionIds.includes(q.id));
+      let chosen = [];
+
+      if (unseen.length >= TOTAL_QUESTIONS) {
+        chosen = shuffleArray(unseen).slice(0, TOTAL_QUESTIONS);
+        state.shownQuestionIds.push(...chosen.map((q) => q.id));
+      } else {
+        const remainingUnseen = shuffleArray(unseen);
+        const remainingIds = QUESTION_POOL
+          .filter((q) => !remainingUnseen.some((u) => u.id === q.id))
+          .map((q) => q.id);
+        const refill = shuffleArray(remainingIds).slice(0, TOTAL_QUESTIONS - remainingUnseen.length);
+        const refillQuestions = QUESTION_POOL.filter((q) => refill.includes(q.id));
+        chosen = shuffleArray([...remainingUnseen, ...refillQuestions]);
+        state.shownQuestionIds = chosen.map((q) => q.id);
+      }
+
+      return chosen.map((q) => ({
+        ...q,
+        shuffledChoices: shuffleArray(q.choices)
+      }));
+    }
+
+    function startNewTest() {
+      state.selectedQuestions = pickFiveQuestions();
+      state.currentIndex = 0;
+      state.scores = { KPOP: 0, JPOP: 0, BALLAD: 0, POP: 0 };
+      state.selectionHistory = [];
+      state.currentGenreKey = null;
+
+      renderQuestion();
+      showScreen(quizScreen);
+    }
+
+    function renderQuestion() {
+      const q = state.selectedQuestions[state.currentIndex];
+      const stepNum = state.currentIndex + 1;
+
+      stepLabel.textContent = `질문 ${stepNum} / ${TOTAL_QUESTIONS}`;
+      progressFill.style.width = `${(stepNum / TOTAL_QUESTIONS) * 100}%`;
+      questionSituation.textContent = q.situation;
+      questionTitle.textContent = q.question;
+
+      choicesList.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      q.shuffledChoices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.innerHTML = `
+          <span class="choice-index">${labels[idx]}</span>
+          <span class="choice-text">${escapeHtml(choice.text)}</span>
+        `;
+        btn.addEventListener("click", () => handleSelectChoice(choice.genre));
+        choicesList.appendChild(btn);
+      });
+    }
+
+    function handleSelectChoice(genreKey) {
+      state.scores[genreKey] = (state.scores[genreKey] || 0) + 1;
+      state.selectionHistory.push(genreKey);
+
+      if (state.currentIndex + 1 < TOTAL_QUESTIONS) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishTest();
+      }
+    }
+
+    function resolveWinningGenre() {
+      const entries = Object.entries(state.scores);
+      const maxScore = Math.max(...entries.map(([, score]) => score));
+      const tiedGenres = entries.filter(([, score]) => score === maxScore).map(([key]) => key);
+
+      let winnerKey = tiedGenres[0];
+      let wasTie = false;
+
+      if (tiedGenres.length > 1) {
+        wasTie = true;
+        for (let i = state.selectionHistory.length - 1; i >= 0; i--) {
+          const candidate = state.selectionHistory[i];
+          if (tiedGenres.includes(candidate)) {
+            winnerKey = candidate;
+            break;
+          }
+        }
+      }
+
+      return { winnerKey, wasTie, tiedGenres };
+    }
+
+    function pickMelonSongs(genreKey) {
+      const pool = MELON_SONGS[genreKey] || [];
+      const recentList = state.recentSongsByGenre[genreKey] || [];
+
+      const freshSongs = pool.filter((song) => !recentList.includes(song.title));
+      let picked = [];
+
+      if (freshSongs.length >= SONGS_PER_RESULT) {
+        picked = shuffleArray(freshSongs).slice(0, SONGS_PER_RESULT);
+      } else {
+        const needed = SONGS_PER_RESULT - freshSongs.length;
+        const reusedCandidates = shuffleArray(
+          pool.filter((song) => !freshSongs.some((f) => f.title === song.title))
+        ).slice(0, needed);
+        picked = shuffleArray([...freshSongs, ...reusedCandidates]);
+      }
+
+      const updatedRecent = [...recentList, ...picked.map((s) => s.title)];
+      const maxMemory = Math.max(pool.length - SONGS_PER_RESULT, SONGS_PER_RESULT);
+      state.recentSongsByGenre[genreKey] = updatedRecent.slice(-maxMemory);
+
+      return picked;
+    }
+
+    function buildMelonSearchUrl(song) {
+      const query = encodeURIComponent(`${song.title} ${song.artist}`);
+      return `https://www.melon.com/search/song/index.htm?q=${query}&section=&searchGnbYn=Y&kkoSpl=Y&kkoDpType=`;
+    }
+
+    function renderSongs(genreKey) {
+      const songs = pickMelonSongs(genreKey);
+      songList.innerHTML = "";
+
+      songs.forEach((song, idx) => {
+        const row = document.createElement("div");
+        row.className = "song-item";
+        row.innerHTML = `
+          <div class="song-main">
+            <div class="song-title">${idx + 1}. ${escapeHtml(song.title)}</div>
+            <div class="song-artist">${escapeHtml(song.artist)}</div>
+          </div>
+          <a
+            class="melon-link"
+            href="${buildMelonSearchUrl(song)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            멜론 검색 ↗
+          </a>
+        `;
+        songList.appendChild(row);
+      });
+    }
+
+    function finishTest() {
+      const { winnerKey, wasTie, tiedGenres } = resolveWinningGenre();
+      const genreInfo = GENRES[winnerKey];
+      state.currentGenreKey = winnerKey;
+
+      resultBanner.className = `result-banner ${genreInfo.bannerClass}`;
+      resultGenreName.textContent = genreInfo.label;
+      resultSubtitle.textContent = genreInfo.subtitle;
+      resultDescription.textContent = genreInfo.description;
+
+      if (wasTie) {
+        const tiedNames = tiedGenres.map((k) => GENRES[k].label).join(", ");
+        tieNotice.textContent = `동점(${tiedNames} 각 ${state.scores[winnerKey]}표)이 나와 가장 최근에 고르신 취향을 반영해 '${genreInfo.label}'로 결정했어요!`;
+        tieNotice.classList.add("visible");
+      } else {
+        tieNotice.textContent = "";
+        tieNotice.classList.remove("visible");
+      }
+
+      scoreSummary.innerHTML = Object.keys(GENRES)
+        .map((key) => {
+          const count = state.scores[key] || 0;
+          return `<span class="score-chip">${GENRES[key].label}: ${count}표</span>`;
+        })
+        .join("");
+
+      renderSongs(winnerKey);
+      showScreen(resultScreen);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    startBtn.addEventListener("click", startNewTest);
+    quitBtn.addEventListener("click", () => showScreen(startScreen));
+    restartBtn.addEventListener("click", startNewTest);
+    rerollSongsBtn.addEventListener("click", () => {
+      if (state.currentGenreKey) {
+        renderSongs(state.currentGenreKey);
+      }
+    });
+  </script>
+</body>
+</html>
